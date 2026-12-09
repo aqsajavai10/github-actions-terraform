@@ -2,8 +2,8 @@ provider "aws" {
   region = "us-east-1"
 }
 
-#tfsec:ignore:aws-s3-enable-bucket-logging
 #trivy:ignore:AVD-AWS-0089
+#tfsec:ignore:aws-s3-enable-bucket-logging
 resource "aws_s3_bucket" "example" {
   bucket = "my-tf-example-aqsa409-2026"
 }
