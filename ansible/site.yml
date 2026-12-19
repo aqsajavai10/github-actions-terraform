@@ -1,0 +1,26 @@
+- hosts: all
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Wait for SSH
+      wait_for_connection:
+        timeout: 180
+    - name: Gather facts
+      setup:
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Deploy index page
+      copy:
+        content: "Hello from {{ inventory_hostname }}"
+        dest: /var/www/html/index.html
+
+    - name: Ensure nginx is running
+      service:
+        name: nginx
+        state: started
+        enabled: yes

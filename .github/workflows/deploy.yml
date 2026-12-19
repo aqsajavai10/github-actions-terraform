@@ -16,8 +16,9 @@ jobs:
     env:
       AWS_REGION: 'us-east-1'
       TF_VERSION: '1.4.0'
-      TFLINT_VERSION: '0.46.1'  # Updated to a more recent version
-      TFSEC_VERSION: '1.28.1'   # Updated to a more recent version
+      TFLINT_VERSION: '0.46.1'
+      TFSEC_VERSION: '1.28.1'
+      TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
 
     steps:
     - name: 'Checkout GitHub repository'
@@ -71,3 +72,21 @@ jobs:
     - name: 'Terraform Apply'
       if: github.ref == 'refs/heads/main'
       run: terraform apply -auto-approve tfplan
+
+    - name: 'Set up SSH key'
+      if: github.ref == 'refs/heads/main'
+      env:
+        SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      run: |
+        mkdir -p ~/.ssh
+        printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+        chmod 600 ~/.ssh/id_rsa
+
+    - name: 'Run Ansible'
+      if: github.ref == 'refs/heads/main'
+      env:
+        ANSIBLE_HOST_KEY_CHECKING: 'False'
+      run: |
+        pip install ansible boto3 botocore
+        ansible-galaxy collection install amazon.aws
+        ansible-playbook -i ansible/aws_ec2.yml ansible/site.yml
